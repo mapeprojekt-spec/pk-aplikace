@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><base target="_blank">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://script.google.com https://script.googleusercontent.com;base-uri 'none';form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1f4532">
+<title>PK</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4532'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23cde56b'%3EPK%3C/text%3E%3C/svg%3E"><link rel="apple-touch-icon" href="ikona.png"><link rel="icon" type="image/png" sizes="192x192" href="ikona.png">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1813);--ink:light-dark(#13211a,#e9f1ea);--soft:light-dark(#54655b,#a3b5a9);--line:light-dark(#d5ded6,#2b3b32);--field:light-dark(#eef4ec,#17251d);--deep:#1d4431;--lime:#cfe56a;--warn:light-dark(#a8321e,#ff9f8a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,42px)}h2{font-size:22px;margin:32px 0 8px}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+button,.b{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 14px;text-decoration:none;display:inline-flex;align-items:center;text-align:left}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.w{max-width:1000px;margin:auto;padding-inline:max(4vw,16px)}
+.s{color:var(--soft);font-size:14px}.late{color:var(--warn);font-weight:600}
+header{background:var(--deep);color:#f1f7ee}header .w{padding-block:16px 0}header .s{color:#b9cdbd}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:12px}.hh button{border-color:#4d7560}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav button{flex:none;border:0;border-radius:8px 8px 0 0;font-weight:600;color:#d5e4d6;padding:12px 14px}
+nav button[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:26px 64px}
+.card{border-radius:12px;background:var(--field);padding:18px;margin-top:14px}
+.card.prvni{background:var(--lime);color:#13211a}.card.prvni .s{color:#3c4a22}.card.prvni .late{color:#8a1f0d}.card.prvni button,.card.prvni .b{border-color:#8da23c}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;align-items:baseline}
+.row .s{grid-column:2/-1}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.sum b{display:block;font:700 clamp(24px,6vw,36px)/1.1 "Familjen Grotesk",system-ui,sans-serif}
+.ph{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ph>div{display:flex;flex-wrap:wrap;gap:8px}
+.z{display:block;width:156px;background:var(--field);border:0;font-size:14px;line-height:1.35;padding:10px 12px}
+.z b{display:block;font-size:16px}.z.me{background:var(--deep);color:#f1f7ee}.z.me .late{color:var(--lime)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.tags button[aria-pressed=true]{background:var(--deep);color:#f1f7ee;border-color:var(--deep)}
+details{border-bottom:1px solid var(--line)}summary{padding:12px 0;min-height:44px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details>div{padding-bottom:16px}
+.kr summary{display:flex;gap:12px;align-items:center;font-weight:600}.kr i{flex:none;font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--deep);color:#f1f7ee;display:grid;place-items:center;font-size:14px}
+dl{margin:0;display:grid;gap:12px}dt{font-size:14px;color:var(--soft);font-weight:600}dd{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.next{background:var(--lime);color:#13211a;border-radius:12px;padding:18px;margin-top:16px}
+.li{padding:10px 0;border-bottom:1px solid var(--line)}
+input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:10px;width:100%;max-width:520px;min-height:44px;margin-top:14px}
+@media(max-width:560px){.ph{grid-template-columns:1fr;gap:6px}.z{width:calc(50% - 4px)}}
+</style></head><body>
+<header><div class="w"><div class="hh"><div><strong>PK</strong><div class="s" id="stav" role="status">Načítám tabulky…</div></div><button id="obnov">Obnovit</button></div>
+<nav aria-label="Části aplikace" id="nav"><button data-go="dnes">Dnes</button><button data-go="ukoly">Úkoly</button><button data-go="zakazky">Zakázky</button><button data-go="postupy">Postupy</button></nav></div></header>
+<main class="w" id="m"></main>
+<script>
+(function(){
+const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=['Dohoda','Podklady','Návrh','Projednání','Dokumentace','Řízení','Výkon','Nezařazené'],DAY=864e5;
+let today=new Date();const dnesek=()=>{const n=new Date();today=new Date(n.getFullYear(),n.getMonth(),n.getDate())};dnesek();
+const pd=v=>{v=String(v||'').trim();let m=v.match(/^(\d{4})-(\d\d?)-(\d\d?)/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=v.match(/^(\d\d?)\.\s*(\d\d?)\.\s*(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+const fd=d=>d?d.getDate()+'. '+(d.getMonth()+1)+'.'+(d.getFullYear()!==today.getFullYear()?' '+d.getFullYear():''):'';
+const late=d=>d&&d<today,codes=v=>String(v||'').match(/\b[PCK]\d{2,3}\b/g)||[],cut=(v,n)=>{v=String(v||'');return v.length>n?v.slice(0,n).replace(/\s+\S*$/,'')+'…':v};
+const links=v=>String(v||'').split('\n').map(l=>l.trim().match(/^(?:(.*?):\s*)?(https:\/\/[^\s"<>]+)$/)).filter(Boolean).map(m=>({t:m[1]||'Otevřít',u:m[2]}));
+const table=(v,need,kde)=>{const h=(v&&v[0]||[]).map(x=>String(x).trim()),miss=need.filter(n=>!h.some(x=>x.startsWith(n)));if(miss.length)throw Error('v listu '+kde+' chybí sloupec '+miss.join(', '));const ix=n=>h.findIndex(x=>x.startsWith(n));return v.slice(1).map(r=>n=>String(r[ix(n)]??'').trim())};
+const phase=(st,krok,druh,k)=>{if(/^Řízení/i.test(st))return 5;if(/TDI|dozor/i.test(druh)||(k[0]==='C'&&/^V práci/i.test(st)))return 6;const n=/^\d+$/.test(krok)?+krok:0;if(/nabídk|^CN|poptávk|pozastav|vyjasn/i.test(st)||(n&&n<9))return 0;if(n)return n<11?1:n<13?2:n<15?3:n<17?4:5;return 7};
+let Z=[],U=[],L=[],P=[],ok=false,kde=['dnes',''],uf='me',hl='',chyba='',nacita=false;
+const POLE=[['Kdy','Kdy'],['K čemu','K čemu a proč'],['Co udělat','Co udělat'],['Kdo','Kdo'],['Co z toho','Co z toho vznikne'],['Platba','Platba'],['Hotovo','Hotovo, když']];
+function sestav(d){dnesek();
+U=table(d.u,['Č.','Hotovo','Priorita','Zakázka','Úkol','Na tahu','Termín','Stav'],'Úkoly').filter(r=>r('Úkol')&&!/^(true|pravda)$/i.test(r('Hotovo'))).map(r=>({c:r('Č.'),p:+r('Priorita')||4,z:r('Zakázka'),t:r('Úkol'),who:r('Na tahu')||'neurčeno',d:pd(r('Termín')),s:r('Stav'),lk:links(r('Odkaz'))}));
+U.forEach(u=>{u.me=/^Martin/i.test(u.who);u.wait=/^čeká/i.test(u.s)});
+L=table(d.l,['Zakázka','Subjekt','Typ úkonu','Termín odpovědi','Stav','Datum odpovědi'],'Lhůty').filter(r=>r('Zakázka')&&!r('Datum odpovědi')&&/^(čeká|podáno|běží|navazuje|nepodáno)/i.test(r('Stav'))).map(r=>({k:codes(r('Zakázka'))[0],who:r('Subjekt'),t:r('Typ úkonu'),d:pd(r('Termín odpovědi')),s:r('Stav')}));
+Z=table(d.z,['Číslo','Název','Druh služby','Stav','Drive','Aktuální krok'],'Zakázky').filter(r=>r('Číslo')&&!/^(Uzavřeno|Hotov)/i.test(r('Stav'))).map(r=>({k:r('Číslo'),n:r('Název').replace(/\s+[–-]\s+[PCK]\d+$/,''),dr:r('Drive'),sh:r('Sheet zakázky'),st:r('Stav'),dru:r('Druh služby'),pl:r('Platební milníky'),kr:(r('Aktuální krok').match(/^\d+$/)||[''])[0],f:phase(r('Stav'),r('Aktuální krok'),r('Druh služby'),r('Číslo'))}));
+Z.forEach(z=>{z.u=U.filter(u=>codes(u.z).includes(z.k)).sort((a,b)=>(a.wait-b.wait)||((a.d||9e15)-(b.d||9e15))||a.p-b.p);z.l=L.filter(l=>l.k===z.k);const m=z.u.find(u=>u.me&&!u.wait),dt=z.u.filter(u=>u.d).sort((a,b)=>a.d-b.d)[0];z.nx=m||z.u[0]||null;z.me=!!m;z.d=dt&&dt.d;z.who=z.nx?(m?'Martin':z.nx.who):'nikdo'});
+P=table(d.p,['Krok','Fáze','Název','Kdy','K čemu','Co udělat','Soubory'],'Postupy').filter(x=>x('Krok')).map(x=>({k:(x('Krok').match(/^C?\d+/)||[''])[0],f:x('Fáze'),n:x('Název'),x,l:links(x('Soubory'))}))}
+const odk=l=>l.map(x=>'<a class="b" href="'+E(x.u)+'" rel="noopener">'+E(x.t)+'</a>').join('');
+const ter=d=>'<span class="'+(late(d)?'late':'')+'">'+(d?(late(d)?'po termínu ':'do ')+fd(d):'bez termínu')+'</span>';
+const zak=k=>Z.some(z=>z.k===k)?'<button data-go="zakazka" data-k="'+E(k)+'">Otevřít zakázku</button>':'';
+const S={
+dnes(){const a=U.filter(u=>u.me&&!u.wait).sort((a,b)=>{const s=u=>(u.d&&u.d-today<=7*DAY?0:1);return s(a)-s(b)||a.p-b.p||(a.d||9e15)-(b.d||9e15)}).slice(0,3);
+const w=[...U.filter(u=>u.d&&(u.wait||!u.me)).map(u=>({k:codes(u.z)[0]||'PK',t:u.t,d:u.d,who:u.who})),...L.filter(l=>l.d).map(l=>({k:l.k,t:l.who+': '+l.t,d:l.d,who:''}))].sort((a,b)=>a.d-b.d);
+return '<h1>Dnes posuň tři věci</h1>'+(a.map((u,i)=>'<article class="card'+(i?'':' prvni')+'"><span class="s">'+E(u.c)+' · '+E(u.z)+' · '+ter(u.d)+'</span><h3>'+E(cut(u.t,170))+'</h3>'+(u.t.length>170?'<details style="border:0"><summary>Celý úkol</summary><div>'+E(u.t)+'</div></details>':'')+'<div class="act">'+odk(u.lk)+zak(codes(u.z)[0])+'</div></article>').join('')||'<p style="margin-top:14px">Na dnešek nic.</p>')+'<h2>Čeká se na ostatní</h2>'+(w.map(x=>'<button class="row" data-go="zakazka" data-k="'+E(x.k)+'"'+(Z.some(z=>z.k===x.k)?'':' disabled')+'><b>'+E(x.k)+'</b><span>'+E(cut(x.t,130))+'</span><span class="'+(late(x.d)?'late':'')+'">'+fd(x.d)+'</span>'+(x.who?'<span class="s">na tahu: '+E(x.who)+'</span>':'')+'</button>').join('')||'<p>Nic s termínem.</p>')},
+ukoly(){const N={me:'Moje',wait:'Čeká se',all:'Vše'},f={me:u=>u.me&&!u.wait,wait:u=>u.wait||!u.me,all:()=>true},a=U.filter(f[uf]).sort((a,b)=>(a.d||9e15)-(b.d||9e15)||a.p-b.p),G=[['Po termínu',u=>late(u.d)],['Do 7 dní',u=>u.d&&!late(u.d)&&u.d-today<=7*DAY],['Později',u=>u.d&&u.d-today>7*DAY],['Bez termínu',u=>!u.d]];
+return '<h1>Otevřené úkoly</h1><div class="tags">'+Object.keys(N).map(k=>'<button data-uf="'+k+'" aria-pressed="'+(uf===k)+'">'+N[k]+' '+U.filter(f[k]).length+'</button>').join('')+'</div>'+(G.map(g=>{const x=a.filter(g[1]);return x.length?'<h2>'+g[0]+' ('+x.length+')</h2>'+x.map(u=>'<details><summary><b>'+E(cut(u.t,110))+'</b><span class="s" style="display:block">'+E(u.c)+' · '+E(u.z)+' · '+E(u.who)+' · '+ter(u.d)+'</span></summary><div><p>'+E(u.t)+'</p><p class="s" style="margin-top:6px">Stav: '+E(u.s)+'</p><div class="act">'+odk(u.lk)+zak(codes(u.z)[0])+'</div></div></details>').join(''):''}).join('')||'<p>Nic.</p>')},
+zakazky(){return '<h1>Kde zakázky stojí</h1><div class="sum"><div><b>'+Z.filter(z=>z.me).length+' z '+Z.length+'</b><span class="s">na tvém tahu</span></div><div><b>'+Z.filter(z=>!z.d).length+'</b><span class="s">bez termínu dalšího kroku</span></div><div><b>'+U.filter(u=>late(u.d)).length+'</b><span class="s">úkolů po termínu</span></div></div><p class="s" style="margin-bottom:12px">Tmavě zelené jsou na tvém tahu. Klepni na zakázku.</p>'+F.map((f,i)=>{const a=Z.filter(z=>z.f===i);return i===7&&!a.length?'':'<div class="ph"><h3>'+f+'</h3><div>'+(a.map(z=>'<button class="z '+(z.me?'me':'')+'" data-go="zakazka" data-k="'+E(z.k)+'"><b>'+E(z.k)+'</b>'+E(z.n)+'<br><span class="'+(late(z.d)||!z.d?'late':'')+'">'+(fd(z.d)||'bez termínu')+'</span></button>').join('')||'<span class="s">nic</span>')+'</div></div>'}).join('')},
+zakazka(k){const z=Z.find(z=>z.k===k);if(!z)return '<button data-go="zakazky">Zpět na zakázky</button><p style="margin-top:12px">Zakázka '+E(k)+' není mezi otevřenými.</p>';const u=z.nx,kr=z.k[0]!=='C'&&P.find(p=>p.k===z.kr),o=[];if(/^https:/.test(z.dr))o.push({t:'Složka na Disku',u:z.dr});if(/^https:/.test(z.sh))o.push({t:'Tabulka zakázky',u:z.sh});
+return '<button data-go="zakazky">Zpět na zakázky</button><h1 style="margin-top:14px">'+E(z.k)+' '+E(z.n)+'</h1><p class="s" style="margin-top:6px">'+E(z.dru)+' · fáze '+F[z.f]+' · na tahu: '+E(z.who)+'</p><div class="act">'+(kr?'<button data-go="postupy" data-k="'+E(kr.k)+'">Krok '+E(kr.k)+' ze 17: '+E(kr.n)+'</button>':z.k[0]==='C'?'<button data-go="postupy" data-k="C1">Postup zakázky pro CPD</button>':'')+odk(o)+'</div><div class="next"><h3>'+(u?E(cut(u.t,220)):'Chybí další krok')+'</h3><p style="margin-top:8px"><b>'+(u&&u.d?(late(u.d)?'Po termínu ':'Do ')+fd(u.d):'Chybí termín')+'</b></p>'+(u&&u.lk.length?'<div class="act">'+odk(u.lk)+'</div>':'')+'</div><h2>Stav</h2><div class="li">'+E(z.st)+'</div>'+(z.pl?'<h2>Platby</h2><div class="li">'+E(z.pl)+'</div>':'')+'<h2>Otevřené úkoly</h2>'+(z.u.map(u=>'<div class="li"><b>'+E(cut(u.t,220))+'</b><div class="s">'+E(u.c)+' · '+E(u.who)+' · '+ter(u.d)+'</div></div>').join('')||'<div class="li s">Žádné.</div>')+(z.l.length?'<h2>Běžící lhůty</h2>'+z.l.map(l=>'<div class="li"><b>'+E(l.who)+'</b><div>'+E(l.t)+'</div><div class="s">'+ter(l.d)+' · '+E(cut(l.s,120))+'</div></div>').join(''):'')},
+postupy(){return '<h1>Jak se dělá zakázka</h1><p class="s" style="margin-top:8px">Vlastní zakázky P od poptávky po uzavření, pod nimi zakázky C pro CPD.</p><input id="q" type="search" placeholder="Hledat, třeba kalkulace" aria-label="Hledat v postupech" autocomplete="off" value="'+E(hl)+'"><div id="pl">'+S.kroky()+'</div>'},
+kroky(){const bd=v=>String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=bd(hl.trim()),a=P.filter(p=>!q||bd(p.n+' '+p.f+' '+POLE.map(y=>p.x(y[0])).join(' ')+' '+p.x('Soubory')).includes(q));let f='';return a.map(p=>(p.f!==f?'<h2>'+E(f=p.f)+'</h2>':'')+'<details class="kr" id="krok-'+E(p.k)+'"'+(p.k===kde[1]?' open':'')+'><summary><i>'+E(p.k)+'</i>'+E(p.n)+'</summary><div><dl>'+POLE.map(y=>p.x(y[0])?'<div><dt>'+y[1]+'</dt><dd>'+E(p.x(y[0]))+'</dd></div>':'').join('')+(p.l.length?'<div><dt>Soubory a nástroje</dt><dd class="act" style="margin-top:6px">'+odk(p.l)+'</dd></div>':'')+'</dl></div></details>').join('')||'<p style="margin-top:12px">Nic takového v postupech není.</p>'}};
+function kresli(){const s=kde[0],n=s==='zakazka'?'zakazky':s;document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+if(!ok){$('m').innerHTML=chyba?'<h1>Nepodařilo se načíst</h1><p style="margin-top:10px">'+E(chyba)+'</p>':'<p>Načítám…</p>';return}
+$('m').innerHTML=S[s](kde[1])}
+function jdi(s,k,bez){kde=[s,k||''];if(s==='postupy'&&k)hl='';kresli();const e=s==='postupy'&&k&&$('krok-'+k);e?e.scrollIntoView():scrollTo(0,0);if(!bez)history.pushState({s,k:k||''},'')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)jdi(b.dataset.go,b.dataset.k);else if(b.dataset.uf){uf=b.dataset.uf;kresli()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){hl=e.target.value;kde[1]='';$('pl').innerHTML=S.kroky()}});
+const ZDROJ="https://script.google.com/macros/s/AKfycbwupOgz6y839IiRR_R-H68lE4mMpxzgKhscxC-BykvXRKoqDgCChJWJezUmOYnyF1Rv0g/exec";
+/* Klíč je jen za # v adrese (na server se neposílá) a v paměti tohoto prohlížeče. */
+let klic=(location.hash.match(/^#k=([\w-]{40,})$/)||[])[1]||'';
+try{if(klic)localStorage.setItem('pk-klic',klic);else klic=localStorage.getItem('pk-klic')||''}catch(e){}
+if(klic&&!location.hash)history.replaceState(history.state,'','#k='+klic);
+async function nacti(){if(nacita)return;if(!klic){chyba='Chybí klíč. Otevři aplikaci celým tajným odkazem.';$('stav').textContent='Zavřeno';kresli();return}
+nacita=true;$('obnov').disabled=true;$('stav').textContent='Načítám tabulky…';let text='';
+try{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);let d;
+try{const o=await fetch(ZDROJ+'?f=json&k='+encodeURIComponent(klic),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal});if(!o.ok)throw 0;d=await o.json()}catch(e){text='Tabulky se nepodařilo načíst. Zkontroluj internet a dej Obnovit.';throw e}finally{clearTimeout(t)}
+if(d.chyba){text=d.chyba;throw 0}
+try{sestav(d)}catch(e){ok=false;text='Tabulka má jinou podobu, než aplikace čeká: '+e.message;throw e}
+ok=true;chyba='';$('stav').textContent='Jen pro čtení · načteno '+d.cas}
+catch(e){chyba=text;$('stav').textContent=ok?'Obnovení se nepovedlo, vidíš starší data':'Chyba'}
+nacita=false;$('obnov').disabled=false;const y=scrollY;kresli();scrollTo(0,y)}
+$('obnov').onclick=nacti;
+addEventListener('popstate',e=>{const s=e.state||{};jdi(S[s.s]?s.s:'dnes',s.k,1)});
+kresli();nacti();
+})();
+</script></body></html>
