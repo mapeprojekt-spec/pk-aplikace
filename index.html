@@ -41,10 +41,16 @@ dl{margin:0;display:grid;gap:12px}dt{font-size:14px;color:var(--soft);font-weigh
 .li{padding:10px 0;border-bottom:1px solid var(--line)}
 input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:10px;width:100%;max-width:520px;min-height:44px;margin-top:14px}
 @media(max-width:560px){.ph{grid-template-columns:1fr;gap:6px}.z{width:calc(50% - 4px)}}
+.next button,.next .b{border-color:#8da23c}dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px))}dialog::backdrop{background:#08110ccc}
+.go{background:var(--deep);color:#f1f7ee;border-color:var(--deep)}.card.prvni .go{background:var(--deep);color:#f1f7ee}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:440px;background:var(--deep);color:#f1f7ee;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5}#toast button{border-color:#4d7560;flex:none}
+[hidden]{display:none!important}button:disabled{opacity:.6}label{font-weight:600;display:block;margin-top:14px}label input{margin-top:6px;font-weight:400}
 </style></head><body>
 <header><div class="w"><div class="hh"><div><strong>PK</strong><div class="s" id="stav" role="status">Načítám tabulky…</div></div><button id="obnov">Obnovit</button></div>
 <nav aria-label="Části aplikace" id="nav"><button data-go="dnes">Dnes</button><button data-go="ukoly">Úkoly</button><button data-go="zakazky">Zakázky</button><button data-go="postupy">Postupy</button></nav></div></header>
 <main class="w" id="m"></main>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh" style="margin:0"></h2><p id="dt" style="margin-top:10px"></p><div id="dd"><div class="act" id="dq"><button data-d="1">Zítra</button><button data-d="7">Za týden</button><button data-d="14">Za 14 dní</button></div><label>Datum<input type="date" id="di"></label></div><p id="de" class="late" role="alert" style="margin-top:12px"></p><div class="act"><button class="go" id="dy"></button><button id="dn">Zrušit</button></div></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tu">Vrátit zpět</button></div>
 <script>
 (function(){
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -58,8 +64,9 @@ const table=(v,need,kde)=>{const h=(v&&v[0]||[]).map(x=>String(x).trim()),miss=n
 const phase=(st,krok,druh,k)=>{if(/^Řízení/i.test(st))return 5;if(/TDI|dozor/i.test(druh)||(k[0]==='C'&&/^V práci/i.test(st)))return 6;const n=/^\d+$/.test(krok)?+krok:0;if(/nabídk|^CN|poptávk|pozastav|vyjasn/i.test(st)||(n&&n<9))return 0;if(n)return n<11?1:n<13?2:n<15?3:n<17?4:5;return 7};
 let Z=[],U=[],L=[],P=[],ok=false,kde=['dnes',''],uf='me',hl='',chyba='',nacita=false;
 const POLE=[['Kdy','Kdy'],['K čemu','K čemu a proč'],['Co udělat','Co udělat'],['Kdo','Kdo'],['Co z toho','Co z toho vznikne'],['Platba','Platba'],['Hotovo','Hotovo, když']];
+let SU=[];const syr=u=>{const r=SU.find(r=>r('Č.')===u.c&&r('Úkol')===u.t);return r?{c:u.c,t:u.t,h:/^(true|pravda)$/i.test(r('Hotovo')),d:r('Termín'),s:r('Stav')}:null};
 function sestav(d){dnesek();
-U=table(d.u,['Č.','Hotovo','Priorita','Zakázka','Úkol','Na tahu','Termín','Stav'],'Úkoly').filter(r=>r('Úkol')&&!/^(true|pravda)$/i.test(r('Hotovo'))).map(r=>({c:r('Č.'),p:+r('Priorita')||4,z:r('Zakázka'),t:r('Úkol'),who:r('Na tahu')||'neurčeno',d:pd(r('Termín')),s:r('Stav'),lk:links(r('Odkaz'))}));
+SU=table(d.u,['Č.','Hotovo','Priorita','Zakázka','Úkol','Na tahu','Termín','Stav'],'Úkoly');U=SU.filter(r=>r('Úkol')&&!/^(true|pravda)$/i.test(r('Hotovo'))).map(r=>({c:r('Č.'),ds:r('Termín'),p:+r('Priorita')||4,z:r('Zakázka'),t:r('Úkol'),who:r('Na tahu')||'neurčeno',d:pd(r('Termín')),s:r('Stav'),lk:links(r('Odkaz'))}));
 U.forEach(u=>{u.me=/^Martin/i.test(u.who);u.wait=/^čeká/i.test(u.s)});
 L=table(d.l,['Zakázka','Subjekt','Typ úkonu','Termín odpovědi','Stav','Datum odpovědi'],'Lhůty').filter(r=>r('Zakázka')&&!r('Datum odpovědi')&&/^(čeká|podáno|běží|navazuje|nepodáno)/i.test(r('Stav'))).map(r=>({k:codes(r('Zakázka'))[0],who:r('Subjekt'),t:r('Typ úkonu'),d:pd(r('Termín odpovědi')),s:r('Stav')}));
 Z=table(d.z,['Číslo','Název','Druh služby','Stav','Drive','Aktuální krok'],'Zakázky').filter(r=>r('Číslo')&&!/^(Uzavřeno|Hotov)/i.test(r('Stav'))).map(r=>({k:r('Číslo'),n:r('Název').replace(/\s+[–-]\s+[PCK]\d+$/,''),dr:r('Drive'),sh:r('Sheet zakázky'),st:r('Stav'),dru:r('Druh služby'),pl:r('Platební milníky'),kr:(r('Aktuální krok').match(/^\d+$/)||[''])[0],f:phase(r('Stav'),r('Aktuální krok'),r('Druh služby'),r('Číslo'))}));
@@ -67,19 +74,23 @@ Z.forEach(z=>{z.u=U.filter(u=>codes(u.z).includes(z.k)).sort((a,b)=>(a.wait-b.wa
 P=table(d.p,['Krok','Fáze','Název','Kdy','K čemu','Co udělat','Soubory'],'Postupy').filter(x=>x('Krok')).map(x=>({k:(x('Krok').match(/^C?\d+/)||[''])[0],f:x('Fáze'),n:x('Název'),x,l:links(x('Soubory'))}))}
 const odk=l=>l.map(x=>'<a class="b" href="'+E(x.u)+'" rel="noopener">'+E(x.t)+'</a>').join('');
 const ter=d=>'<span class="'+(late(d)?'late':'')+'">'+(d?(late(d)?'po termínu ':'do ')+fd(d):'bez termínu')+'</span>';
+const uk=u=>u.c?'<button data-a="hotovo" data-u="'+E(u.c)+'">Hotovo</button><button data-a="posun" data-u="'+E(u.c)+'">Posunout</button>':'';
 const zak=k=>Z.some(z=>z.k===k)?'<button data-go="zakazka" data-k="'+E(k)+'">Otevřít zakázku</button>':'';
 const S={
 dnes(){const a=U.filter(u=>u.me&&!u.wait).sort((a,b)=>{const s=u=>(u.d&&u.d-today<=7*DAY?0:1);return s(a)-s(b)||a.p-b.p||(a.d||9e15)-(b.d||9e15)}).slice(0,3);
 const w=[...U.filter(u=>u.d&&(u.wait||!u.me)).map(u=>({k:codes(u.z)[0]||'PK',t:u.t,d:u.d,who:u.who})),...L.filter(l=>l.d).map(l=>({k:l.k,t:l.who+': '+l.t,d:l.d,who:''}))].sort((a,b)=>a.d-b.d);
-return '<h1>Dnes posuň tři věci</h1>'+(a.map((u,i)=>'<article class="card'+(i?'':' prvni')+'"><span class="s">'+E(u.c)+' · '+E(u.z)+' · '+ter(u.d)+'</span><h3>'+E(cut(u.t,170))+'</h3>'+(u.t.length>170?'<details style="border:0"><summary>Celý úkol</summary><div>'+E(u.t)+'</div></details>':'')+'<div class="act">'+odk(u.lk)+zak(codes(u.z)[0])+'</div></article>').join('')||'<p style="margin-top:14px">Na dnešek nic.</p>')+'<h2>Čeká se na ostatní</h2>'+(w.map(x=>'<button class="row" data-go="zakazka" data-k="'+E(x.k)+'"'+(Z.some(z=>z.k===x.k)?'':' disabled')+'><b>'+E(x.k)+'</b><span>'+E(cut(x.t,130))+'</span><span class="'+(late(x.d)?'late':'')+'">'+fd(x.d)+'</span>'+(x.who?'<span class="s">na tahu: '+E(x.who)+'</span>':'')+'</button>').join('')||'<p>Nic s termínem.</p>')},
+return '<h1>Dnes posuň tři věci</h1>'+(a.map((u,i)=>'<article class="card'+(i?'':' prvni')+'"><span class="s">'+E(u.c)+' · '+E(u.z)+' · '+ter(u.d)+'</span><h3>'+E(cut(u.t,170))+'</h3>'+(u.t.length>170?'<details style="border:0"><summary>Celý úkol</summary><div>'+E(u.t)+'</div></details>':'')+'<div class="act">'+odk(u.lk)+uk(u)+zak(codes(u.z)[0])+'</div></article>').join('')||'<p style="margin-top:14px">Na dnešek nic.</p>')+'<h2>Čeká se na ostatní</h2>'+(w.map(x=>'<button class="row" data-go="zakazka" data-k="'+E(x.k)+'"'+(Z.some(z=>z.k===x.k)?'':' disabled')+'><b>'+E(x.k)+'</b><span>'+E(cut(x.t,130))+'</span><span class="'+(late(x.d)?'late':'')+'">'+fd(x.d)+'</span>'+(x.who?'<span class="s">na tahu: '+E(x.who)+'</span>':'')+'</button>').join('')||'<p>Nic s termínem.</p>')},
 ukoly(){const N={me:'Moje',wait:'Čeká se',all:'Vše'},f={me:u=>u.me&&!u.wait,wait:u=>u.wait||!u.me,all:()=>true},a=U.filter(f[uf]).sort((a,b)=>(a.d||9e15)-(b.d||9e15)||a.p-b.p),G=[['Po termínu',u=>late(u.d)],['Do 7 dní',u=>u.d&&!late(u.d)&&u.d-today<=7*DAY],['Později',u=>u.d&&u.d-today>7*DAY],['Bez termínu',u=>!u.d]];
-return '<h1>Otevřené úkoly</h1><div class="tags">'+Object.keys(N).map(k=>'<button data-uf="'+k+'" aria-pressed="'+(uf===k)+'">'+N[k]+' '+U.filter(f[k]).length+'</button>').join('')+'</div>'+(G.map(g=>{const x=a.filter(g[1]);return x.length?'<h2>'+g[0]+' ('+x.length+')</h2>'+x.map(u=>'<details><summary><b>'+E(cut(u.t,110))+'</b><span class="s" style="display:block">'+E(u.c)+' · '+E(u.z)+' · '+E(u.who)+' · '+ter(u.d)+'</span></summary><div><p>'+E(u.t)+'</p><p class="s" style="margin-top:6px">Stav: '+E(u.s)+'</p><div class="act">'+odk(u.lk)+zak(codes(u.z)[0])+'</div></div></details>').join(''):''}).join('')||'<p>Nic.</p>')},
+return '<h1>Otevřené úkoly</h1><div class="tags">'+Object.keys(N).map(k=>'<button data-uf="'+k+'" aria-pressed="'+(uf===k)+'">'+N[k]+' '+U.filter(f[k]).length+'</button>').join('')+'</div>'+(G.map(g=>{const x=a.filter(g[1]);return x.length?'<h2>'+g[0]+' ('+x.length+')</h2>'+x.map(u=>'<details><summary><b>'+E(cut(u.t,110))+'</b><span class="s" style="display:block">'+E(u.c)+' · '+E(u.z)+' · '+E(u.who)+' · '+ter(u.d)+'</span></summary><div><p>'+E(u.t)+'</p><p class="s" style="margin-top:6px">Stav: '+E(u.s)+'</p><div class="act">'+odk(u.lk)+uk(u)+zak(codes(u.z)[0])+'</div></div></details>').join(''):''}).join('')||'<p>Nic.</p>')},
 zakazky(){return '<h1>Kde zakázky stojí</h1><div class="sum"><div><b>'+Z.filter(z=>z.me).length+' z '+Z.length+'</b><span class="s">na tvém tahu</span></div><div><b>'+Z.filter(z=>!z.d).length+'</b><span class="s">bez termínu dalšího kroku</span></div><div><b>'+U.filter(u=>late(u.d)).length+'</b><span class="s">úkolů po termínu</span></div></div><p class="s" style="margin-bottom:12px">Tmavě zelené jsou na tvém tahu. Klepni na zakázku.</p>'+F.map((f,i)=>{const a=Z.filter(z=>z.f===i);return i===7&&!a.length?'':'<div class="ph"><h3>'+f+'</h3><div>'+(a.map(z=>'<button class="z '+(z.me?'me':'')+'" data-go="zakazka" data-k="'+E(z.k)+'"><b>'+E(z.k)+'</b>'+E(z.n)+'<br><span class="'+(late(z.d)||!z.d?'late':'')+'">'+(fd(z.d)||'bez termínu')+'</span></button>').join('')||'<span class="s">nic</span>')+'</div></div>'}).join('')},
 zakazka(k){const z=Z.find(z=>z.k===k);if(!z)return '<button data-go="zakazky">Zpět na zakázky</button><p style="margin-top:12px">Zakázka '+E(k)+' není mezi otevřenými.</p>';const u=z.nx,kr=z.k[0]!=='C'&&P.find(p=>p.k===z.kr),o=[];if(/^https:/.test(z.dr))o.push({t:'Složka na Disku',u:z.dr});if(/^https:/.test(z.sh))o.push({t:'Tabulka zakázky',u:z.sh});
-return '<button data-go="zakazky">Zpět na zakázky</button><h1 style="margin-top:14px">'+E(z.k)+' '+E(z.n)+'</h1><p class="s" style="margin-top:6px">'+E(z.dru)+' · fáze '+F[z.f]+' · na tahu: '+E(z.who)+'</p><div class="act">'+(kr?'<button data-go="postupy" data-k="'+E(kr.k)+'">Krok '+E(kr.k)+' ze 17: '+E(kr.n)+'</button>':z.k[0]==='C'?'<button data-go="postupy" data-k="C1">Postup zakázky pro CPD</button>':'')+odk(o)+'</div><div class="next"><h3>'+(u?E(cut(u.t,220)):'Chybí další krok')+'</h3><p style="margin-top:8px"><b>'+(u&&u.d?(late(u.d)?'Po termínu ':'Do ')+fd(u.d):'Chybí termín')+'</b></p>'+(u&&u.lk.length?'<div class="act">'+odk(u.lk)+'</div>':'')+'</div><h2>Stav</h2><div class="li">'+E(z.st)+'</div>'+(z.pl?'<h2>Platby</h2><div class="li">'+E(z.pl)+'</div>':'')+'<h2>Otevřené úkoly</h2>'+(z.u.map(u=>'<div class="li"><b>'+E(cut(u.t,220))+'</b><div class="s">'+E(u.c)+' · '+E(u.who)+' · '+ter(u.d)+'</div></div>').join('')||'<div class="li s">Žádné.</div>')+(z.l.length?'<h2>Běžící lhůty</h2>'+z.l.map(l=>'<div class="li"><b>'+E(l.who)+'</b><div>'+E(l.t)+'</div><div class="s">'+ter(l.d)+' · '+E(cut(l.s,120))+'</div></div>').join(''):'')},
+return '<button data-go="zakazky">Zpět na zakázky</button><h1 style="margin-top:14px">'+E(z.k)+' '+E(z.n)+'</h1><p class="s" style="margin-top:6px">'+E(z.dru)+' · fáze '+F[z.f]+' · na tahu: '+E(z.who)+'</p><div class="act">'+(kr?'<button data-go="postupy" data-k="'+E(kr.k)+'">Krok '+E(kr.k)+' ze 17: '+E(kr.n)+'</button>':z.k[0]==='C'?'<button data-go="postupy" data-k="C1">Postup zakázky pro CPD</button>':'')+odk(o)+'</div><div class="next"><h3>'+(u?E(cut(u.t,220)):'Chybí další krok')+'</h3><p style="margin-top:8px"><b>'+(u&&u.d?(late(u.d)?'Po termínu ':'Do ')+fd(u.d):'Chybí termín')+'</b></p>'+(u?'<div class="act">'+odk(u.lk)+uk(u)+'</div>':'')+'</div><h2>Stav</h2><div class="li">'+E(z.st)+'</div>'+(z.pl?'<h2>Platby</h2><div class="li">'+E(z.pl)+'</div>':'')+'<h2>Otevřené úkoly</h2>'+(z.u.map(u=>'<div class="li"><b>'+E(cut(u.t,220))+'</b><div class="s">'+E(u.c)+' · '+E(u.who)+' · '+ter(u.d)+'</div>'+(u===z.nx?'':'<div class="act">'+uk(u)+'</div>')+'</div>').join('')||'<div class="li s">Žádné.</div>')+(z.l.length?'<h2>Běžící lhůty</h2>'+z.l.map(l=>'<div class="li"><b>'+E(l.who)+'</b><div>'+E(l.t)+'</div><div class="s">'+ter(l.d)+' · '+E(cut(l.s,120))+'</div></div>').join(''):'')},
 postupy(){return '<h1>Jak se dělá zakázka</h1><p class="s" style="margin-top:8px">Vlastní zakázky P od poptávky po uzavření, pod nimi zakázky C pro CPD.</p><input id="q" type="search" placeholder="Hledat, třeba kalkulace" aria-label="Hledat v postupech" autocomplete="off" value="'+E(hl)+'"><div id="pl">'+S.kroky()+'</div>'},
 kroky(){const bd=v=>String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=bd(hl.trim()),a=P.filter(p=>!q||bd(p.n+' '+p.f+' '+POLE.map(y=>p.x(y[0])).join(' ')+' '+p.x('Soubory')).includes(q));let f='';return a.map(p=>(p.f!==f?'<h2>'+E(f=p.f)+'</h2>':'')+'<details class="kr" id="krok-'+E(p.k)+'"'+(p.k===kde[1]?' open':'')+'><summary><i>'+E(p.k)+'</i>'+E(p.n)+'</summary><div><dl>'+POLE.map(y=>p.x(y[0])?'<div><dt>'+y[1]+'</dt><dd>'+E(p.x(y[0]))+'</dd></div>':'').join('')+(p.l.length?'<div><dt>Soubory a nástroje</dt><dd class="act" style="margin-top:6px">'+odk(p.l)+'</dd></div>':'')+'</dl></div></details>').join('')||'<p style="margin-top:12px">Nic takového v postupech není.</p>'}};
+let brana='',hlaska='';
+const heslem=()=>brana==='nastavit'?'<h1>Nastav si heslo</h1><p style="margin-top:10px">Aspoň 8 znaků, jiné než ke Googlu. Tenhle telefon si ho zapamatuje. Nikomu ho neposílej, ani do chatu.</p><form id="hf"><label>Heslo<input type="password" id="h1" autocomplete="new-password" required minlength="8"></label><label>Heslo znovu<input type="password" id="h2" autocomplete="new-password" required></label><p class="late" role="alert" style="margin-top:12px">'+E(hlaska)+'</p><div class="act"><button class="go">Nastavit heslo</button></div></form>':'<h1>Zadej heslo</h1><p style="margin-top:10px">Tenhle prohlížeč si ho pak zapamatuje.</p><form id="hf"><label>Heslo<input type="password" id="h1" autocomplete="current-password" required></label><p class="late" role="alert" style="margin-top:12px">'+E(hlaska)+'</p><div class="act"><button class="go">Otevřít</button></div></form>';
 function kresli(){const s=kde[0],n=s==='zakazka'?'zakazky':s;document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+if(brana){$('m').innerHTML=heslem();return}
 if(!ok){$('m').innerHTML=chyba?'<h1>Nepodařilo se načíst</h1><p style="margin-top:10px">'+E(chyba)+'</p>':'<p>Načítám…</p>';return}
 $('m').innerHTML=S[s](kde[1])}
 function jdi(s,k,bez){kde=[s,k||''];if(s==='postupy'&&k)hl='';kresli();const e=s==='postupy'&&k&&$('krok-'+k);e?e.scrollIntoView():scrollTo(0,0);if(!bez)history.pushState({s,k:k||''},'')}
@@ -90,16 +101,44 @@ const ZDROJ="https://script.google.com/macros/s/AKfycbwupOgz6y839IiRR_R-H68lE4mM
 let klic=(location.hash.match(/^#k=([\w-]{40,})$/)||[])[1]||'';
 try{if(klic)localStorage.setItem('pk-klic',klic);else klic=localStorage.getItem('pk-klic')||''}catch(e){}
 if(klic&&!location.hash)history.replaceState(history.state,'','#k='+klic);
+let tajne='';try{tajne=localStorage.getItem('pk-heslo')||''}catch(e){}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+/* Heslo z telefonu neodchází, posílá se jen jeho odvozenina svázaná s klíčem. */
+const odvod=async t=>{const e=new TextEncoder(),z=await crypto.subtle.importKey('raw',e.encode(t.normalize('NFC')),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('pk-aplikace:'+klic),iterations:400000},z,256))};
+const pamet=v=>{tajne=v;try{v?localStorage.setItem('pk-heslo',v):localStorage.removeItem('pk-heslo')}catch(e){}};
+async function posli(p,h){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+try{const o=await fetch(ZDROJ,{method:'POST',body:JSON.stringify({k:klic,h:h===undefined?tajne:h,...p}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal});if(!o.ok)throw 0;return await o.json()}finally{clearTimeout(t)}}
+/* Zpracuje odpověď. Vrátí text chyby, nebo prázdno. */
+function prijmi(d){if(d.kod==='nastavit'||d.kod==='zadat'){brana=d.kod;hlaska=d.chyba||'';ok=false;if(d.kod==='nastavit'||/nesedí/.test(hlaska))pamet('');$('stav').textContent='Zamčeno';return hlaska||'Zadej heslo.'}
+if(d.chyba)return d.chyba;
+try{sestav(d)}catch(e){ok=false;return 'Tabulka má jinou podobu, než aplikace čeká: '+e.message}
+brana='';ok=true;chyba='';$('stav').textContent='Načteno '+d.cas;return ''}
 async function nacti(){if(nacita)return;if(!klic){chyba='Chybí klíč. Otevři aplikaci celým tajným odkazem.';$('stav').textContent='Zavřeno';kresli();return}
-nacita=true;$('obnov').disabled=true;$('stav').textContent='Načítám tabulky…';let text='';
-try{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);let d;
-try{const o=await fetch(ZDROJ+'?f=json&k='+encodeURIComponent(klic),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:c.signal});if(!o.ok)throw 0;d=await o.json()}catch(e){text='Tabulky se nepodařilo načíst. Zkontroluj internet a dej Obnovit.';throw e}finally{clearTimeout(t)}
-if(d.chyba){text=d.chyba;throw 0}
-try{sestav(d)}catch(e){ok=false;text='Tabulka má jinou podobu, než aplikace čeká: '+e.message;throw e}
-ok=true;chyba='';$('stav').textContent='Jen pro čtení · načteno '+d.cas}
-catch(e){chyba=text;$('stav').textContent=ok?'Obnovení se nepovedlo, vidíš starší data':'Chyba'}
+nacita=true;$('obnov').disabled=true;$('stav').textContent='Načítám tabulky…';let t;
+try{t=prijmi(await posli({a:'cti'}))}catch(e){t='Tabulky se nepodařilo načíst. Zkontroluj internet a dej Obnovit.'}
+if(t&&!brana){chyba=t;$('stav').textContent=ok?'Obnovení se nepovedlo, vidíš starší data':'Chyba'}
 nacita=false;$('obnov').disabled=false;const y=scrollY;kresli();scrollTo(0,y)}
 $('obnov').onclick=nacti;
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='hf'||nacita)return;const v=$('h1').value,b=e.target.querySelector('button'),nove=brana==='nastavit',al=e.target.querySelector('[role=alert]');
+if(nove&&v.length<8){al.textContent='Heslo musí mít aspoň 8 znaků.';return}if(nove&&v!==$('h2').value){al.textContent='Hesla nejsou stejná.';return}
+nacita=true;b.disabled=true;b.textContent='Ověřuji…';al.textContent='';
+try{const h=await odvod(v),d=await posli({a:nove?'nastav':'cti'},h);if(!d.kod&&!d.chyba)pamet(h);const t=prijmi(d);if(t&&!brana)chyba=t;kresli()}catch(x){al.textContent='Nepovedlo se spojit. Zkus to znovu.';b.disabled=false;b.textContent=nove?'Nastavit heslo':'Otevřít'}
+nacita=false});
+/* Změny úkolů */
+let W=null,posl=null,pise=false;const plus=n=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const kopie=u=>({c:u.c,t:u.t,h:false,d:u.ds,s:u.s});
+const toast=(t,z)=>{$('tt').textContent=t;$('tu').hidden=!z;$('tu').disabled=false;$('toast').hidden=false;clearTimeout(toast.x);toast.x=setTimeout(()=>{if(!pise)$('toast').hidden=true},z?20000:7000)};
+const prekresli=()=>{const y=scrollY;kresli();scrollTo(0,y)};
+async function zmen(p){let d;try{d=await posli(p)}catch(e){await nacti();return 'Spojení vypadlo, nevím, jestli se to zapsalo. Zkontroluj, co úkol ukazuje teď.'}
+const t=prijmi(d);if(t&&!brana)await nacti();prekresli();return t}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pise)return;
+if(b.dataset.a){const u=U.find(x=>x.c===b.dataset.u);if(!u)return;W={a:b.dataset.a,u:kopie(u)};const m=W.a==='posun';$('dh').textContent=m?'Posunout termín':'Označit jako hotové?';$('dt').textContent=u.c+' · '+u.z+': '+cut(u.t,160);$('dd').hidden=!m;$('di').min=plus(0);$('di').value=plus(7);$('de').textContent='';$('dy').textContent=m?'Uložit termín':'Ano, je hotovo';$('dlg').showModal()}
+else if(b.dataset.d)$('di').value=plus(+b.dataset.d)});
+$('dn').onclick=()=>{if(!pise)$('dlg').close()};$('dlg').addEventListener('cancel',e=>{if(pise)e.preventDefault()});
+$('dy').onclick=async()=>{if(pise)return;const{a,u}=W,n=a==='posun'?$('di').value:'';if(a==='posun'&&(!n||n<plus(0))){$('de').textContent='Vyber dnešní nebo pozdější datum.';return}
+pise=true;const tx=$('dy').textContent;$('dy').disabled=$('dn').disabled=true;$('dy').textContent='Zapisuji…';const t=await zmen({a,u,n});pise=false;$('dy').disabled=$('dn').disabled=false;$('dy').textContent=tx;$('dlg').close();
+if(t){toast(t);return}const r=syr(u);posl=r&&(a==='hotovo'||!u.d||pd(u.d))?{a:'zpet',co:a,u:r,n:u.d.trim().split(/ (?=\d+:)/)[0]}:null;toast(u.c+(a==='hotovo'?' je hotový.':' má termín '+fd(pd(n))+'.'),posl)};
+$('tu').onclick=async()=>{if(pise||!posl)return;pise=true;$('tu').disabled=true;$('tt').textContent='Vracím zpět…';const p=posl;posl=null;const t=await zmen(p);pise=false;toast(t||p.u.c+' je zpátky, jak byl.')};
 addEventListener('popstate',e=>{const s=e.state||{};jdi(S[s.s]?s.s:'dnes',s.k,1)});
 kresli();nacti();
 })();
