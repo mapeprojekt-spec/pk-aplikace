@@ -194,13 +194,15 @@ const hlav=(z,n)=>'<button data-go="zakazka" data-k="'+E(z)+'">Zpět na '+E(z)+'
 const cekaR=(z,s)=>'<p style="margin-top:12px">'+(s.e?E(s.e):'Načítám…')+'</p>'+(s.e?'<div class="act"><button data-f="znovuR" data-z="'+E(z)+'">Zkusit znovu</button></div>':'');
 const ted_=(n,t,b)=>'<div class="next" style="margin-top:18px"><div class="s" style="color:#3c4a22">Co teď</div><h3 style="margin-top:2px">'+n+'</h3><p style="margin-top:6px">'+t+'</p>'+(b?'<div class="act">'+b+'</div>':'')+'</div>',nap=k=>'<div class="act"><button data-f="napoveda" data-z="'+k+'">Nápověda</button></div>';
 /* Nástroje kroku: co má tabulka Postupy ve sloupci Nástroj v aplikaci */
-function nastroje(zk,p){const z=zk.k,t9=/^P99\d$/.test(z),r=RES[z]||{},s=SPR[z]||{},K=r.pr?Object.keys(r.pr):[],cek=x=>x.e?'Nenačetlo se, klepni pro nový pokus.':'Načítám…';let jen=0;
+/* řešení domu a správci: zkušební domy a převedené zakázky; stejné pravidlo má Kód.gs (PREVEDENE) */
+const PREV=/^(P99\d|P037)$/;
+function nastroje(zk,p){const z=zk.k,r=RES[z]||{},s=SPR[z]||{},K=r.pr?Object.keys(r.pr):[],cek=x=>x.e?'Nenačetlo se, klepni pro nový pokus.':'Načítám…';let jen=0;
 const kr=(at,n,t,st,c)=>'<button class="krok '+c+'" '+at+'><i aria-hidden="true">'+(c==='ok'?'✓':'›')+'</i><span><b>'+E(n)+'</b><span class="s">'+t+'</span><span class="st">'+st+'</span></span></button>',go=g=>'data-go="'+g+'" data-k="'+E(z)+'"';
 return p.nas.map(n=>{
 if(/^Dokument: /.test(n)){const d=n.slice(10),v=VZ.find(v=>v[1]===d);if(!v||!/^https:/.test(zk.sh))return '';const x=posZ(z,'VZOR_'+v[0]);return kr('data-f="dokument" data-z="'+E(z)+'" data-v="VZOR_'+E(v[0])+'"',d,'Skript připraví návrh ze vzoru a uloží ho k zakázce.',!x?'Připravit návrh':bezi(x)?'Skript ho právě píše':x.s==='hotovo'?'Návrh z '+fd(new Date(x.kdy))+' je v části Dokumenty':'Nepovedlo se, zkusit znovu',x&&x.s==='hotovo'?'ok':'')}
 if(n==='Zápis práce pro CPD')return CPD?kr('data-f="prace" data-z="'+E(z)+'"',n,'Výjezd, hodiny a kilometry do měsíčního výkazu.','Zapsat',''):'';
 if(!['Správci sítí','Řešení domu','Technické zprávy','Převzetí odpovědí','Kalkulace'].includes(n))return '';
-if(!t9&&!(/^P(99\d|04[2-9]|0[5-9]\d|[1-8]\d\d)$/.test(z)&&/^(Převzetí odpovědí|Kalkulace)$/.test(n))){jen=1;return ''}
+if(!(n==='Technické zprávy'?/^P99\d$/:/^(Převzetí odpovědí|Kalkulace)$/.test(n)?/^P(99\d|04[2-9]|0[5-9]\d|[1-8]\d\d)$/:PREV).test(z)){jen=1;return ''}
 if(n==='Převzetí odpovědí'){const d=stavD(z);return kr(go('dotaznik'),n,'Co investor vyplnil v dotazníku, se zapíše do tabulky zakázky. Nejdřív uvidíš náhled.',d.b?'Skript pracuje':d.k===3?'Zapsáno '+kolik(+d.x.zb.filter(t=>/^ZAPSAT/.test(t)).length,'údaj','údaje','údajů'):d.k===2?'Zkontrolovat náhled':d.k===1?'Vybrat odpověď':'Začít',d.k===3?'ok':'ted')}
 if(n==='Kalkulace'){const x=posZ(z,'KALKULACE');return kr(go('kalkulace'),n,'Založí kalkulačku a předvyplní, co už víme. Cenu nastavíš ty.',!x?'Začít':bezi(x)?'Skript pracuje':x.s==='hotovo'?'Kalkulačka je připravená':'Nepovedlo se, zkusit znovu',x&&x.s==='hotovo'?'ok':'ted')}
 if(n==='Správci sítí'){const o=s.a?spravci(s.a).filter(q=>q.f!=='ne'):[],na=o.filter(q=>['kdo','podat','psat'].includes(q.f)).length,ce=o.filter(q=>q.f==='ceka').length;return kr(go('spravci'),n,+p.k<11?'Kdo má v místě stavby kabely a potrubí. Aplikace napíše žádosti, ty je podáš.':'Kdo tam síť má, dostane projekt k vyjádření. Sem se zapisují i odpovědi.',!s.a?cek(s):!o.length?'Začít':na?'Na tobě: '+kolik(na,'správce','správci','správců'):ce?'Čeká se na '+kolik(ce,'odpověď','odpovědi','odpovědí'):'Vyřízeno',s.a&&o.length&&!na&&!ce?'ok':'ted')}
@@ -278,7 +280,7 @@ function kresli(){$('plus').hidden=!ok||!!brana;const s=kde[0],n=s==='zakazka'||
 if(brana){$('m').innerHTML=heslem();return}
 if(!ok){$('m').innerHTML=chyba?'<h1>Nepodařilo se načíst</h1><p style="margin-top:10px">'+E(chyba)+'</p>':'<p>Načítám…</p>';return}
 $('m').innerHTML=S[s](kde[1])+'<div class="act" style="margin-top:40px"><button id="odhl" class="s">Odhlásit tento prohlížeč</button></div>'}
-function jdi(s,k,bez){if(s==='reseni'||s==='zpravy')nactiR(k);if(s==='zakazka'&&/^P99\d$/.test(k)){if(!(RES[k]||{}).pr)nactiR(k);if(!(SPR[k]||{}).a)nactiS(k)}if(s==='spravci')nactiS(k);kde=[s,k||''];if(s==='postupy'&&k)hl='';kresli();const e=s==='postupy'&&k&&$('krok-'+k);e?e.scrollIntoView():scrollTo(0,0);if(!bez)history.pushState({s,k:k||''},'')}
+function jdi(s,k,bez){if(s==='reseni'||s==='zpravy')nactiR(k);if(s==='zakazka'&&PREV.test(k)){if(!(RES[k]||{}).pr)nactiR(k);if(!(SPR[k]||{}).a)nactiS(k)}if(s==='spravci')nactiS(k);kde=[s,k||''];if(s==='postupy'&&k)hl='';kresli();const e=s==='postupy'&&k&&$('krok-'+k);e?e.scrollIntoView():scrollTo(0,0);if(!bez)history.pushState({s,k:k||''},'')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)jdi(b.dataset.go,b.dataset.k);else if(b.dataset.uf){uf=b.dataset.uf;kresli()}});
 document.addEventListener('input',e=>{if(e.target.id==='qu'){hu=e.target.value;const t=document.createElement('template');t.innerHTML=S.ukoly();$('ul').replaceWith(t.content.getElementById('ul'));return}if(e.target.id==='q'){hl=e.target.value;kde[1]='';$('pl').innerHTML=S.kroky()}});
 const ZDROJ="https://script.google.com/macros/s/AKfycbwupOgz6y839IiRR_R-H68lE4mMpxzgKhscxC-BykvXRKoqDgCChJWJezUmOYnyF1Rv0g/exec";
