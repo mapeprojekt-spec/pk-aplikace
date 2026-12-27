@@ -195,7 +195,7 @@ const cekaR=(z,s)=>'<p style="margin-top:12px">'+(s.e?E(s.e):'Načítám…')+'<
 const ted_=(n,t,b)=>'<div class="next" style="margin-top:18px"><div class="s" style="color:#3c4a22">Co teď</div><h3 style="margin-top:2px">'+n+'</h3><p style="margin-top:6px">'+t+'</p>'+(b?'<div class="act">'+b+'</div>':'')+'</div>',nap=k=>'<div class="act"><button data-f="napoveda" data-z="'+k+'">Nápověda</button></div>';
 /* Nástroje kroku: co má tabulka Postupy ve sloupci Nástroj v aplikaci */
 /* řešení domu, zprávy a správci: zkušební domy a převedené zakázky; stejné pravidlo má Kód.gs (PREVEDENE) */
-const PREV=/^(P99\d|P037)$/;
+const PREV=/^(P99\d|P036|P037)$/;
 function nastroje(zk,p){const z=zk.k,r=RES[z]||{},s=SPR[z]||{},K=r.pr?Object.keys(r.pr):[],cek=x=>x.e?'Nenačetlo se, klepni pro nový pokus.':'Načítám…';let jen=0;
 const kr=(at,n,t,st,c)=>'<button class="krok '+c+'" '+at+'><i aria-hidden="true">'+(c==='ok'?'✓':'›')+'</i><span><b>'+E(n)+'</b><span class="s">'+t+'</span><span class="st">'+st+'</span></span></button>',go=g=>'data-go="'+g+'" data-k="'+E(z)+'"';
 return p.nas.map(n=>{
